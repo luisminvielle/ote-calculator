@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales OTE Calculator | TalentHR</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Montserrat', sans-serif; background: #f6f7f8; color: #212121; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 40px 20px; }
+  .calculator-wrapper { max-width: 960px; width: 100%; }
+  h1 { font-size: 2rem; font-weight: 800; text-align: center; margin-bottom: 6px; color: #191919; }
+  .subtitle { text-align: center; color: #707070; font-size: 0.95rem; margin-bottom: 36px; }
+  .calc-container { background: #fff; border-radius: 12px; border: 1px solid #ededed; overflow: hidden; display: grid; grid-template-columns: 1fr 320px; }
+  @media (max-width: 768px) { .calc-container { grid-template-columns: 1fr; } }
+  .inputs-panel { padding: 36px 40px; }
+  .input-group { margin-bottom: 28px; }
+  .input-group label { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 600; color: #293c5b; margin-bottom: 10px; }
+  .input-group label .value-badge { background: #f6f7f8; border: 1px solid #ededed; border-radius: 6px; padding: 4px 12px; font-size: 0.88rem; font-weight: 700; color: #191919; min-width: 100px; text-align: right; }
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; background: #ededed; outline: none; cursor: pointer; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fe6c2b; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.2); cursor: pointer; transition: transform 0.15s; }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fe6c2b; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.2); cursor: pointer; }
+  .range-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: #989898; margin-top: 4px; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid #f4f4f4; margin-top: 4px; }
+  .toggle-row span { font-size: 0.88rem; font-weight: 600; color: #293c5b; }
+  .toggle-row .hint { font-weight: 400; color: #989898; font-size: 0.8rem; margin-left: 6px; }
+  .switch { position: relative; width: 48px; height: 26px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-toggle { position: absolute; cursor: pointer; inset: 0; background: #ccc; border-radius: 26px; transition: 0.3s; }
+  .slider-toggle::before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.3s; }
+  .switch input:checked + .slider-toggle { background: #fe6c2b; }
+  .switch input:checked + .slider-toggle::before { transform: translateX(22px); }
+  .results-panel { background: #293c5b; color: #fff; padding: 36px 30px; display: flex; flex-direction: column; justify-content: center; }
+  .results-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.55); margin-bottom: 4px; font-weight: 600; }
+  .results-total { font-size: 2.6rem; font-weight: 800; color: #fff; margin-bottom: 28px; line-height: 1; }
+  .results-breakdown { display: flex; flex-direction: column; gap: 16px; margin-bottom: 28px; }
+  .breakdown-item { display: flex; justify-content: space-between; align-items: center; }
+  .breakdown-item .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; flex-shrink: 0; }
+  .breakdown-item .breakdown-label { font-size: 0.82rem; color: rgba(255,255,255,0.75); display: flex; align-items: center; }
+  .breakdown-item .breakdown-value { font-size: 0.95rem; font-weight: 700; color: #fff; }
+  .bar-chart { margin-bottom: 28px; }
+  .bar-container { display: flex; height: 36px; border-radius: 6px; overflow: hidden; position: relative; }
+  .bar-base { background: #fe6c2b; transition: width 0.4s ease; min-width: 2px; }
+  .bar-commission { background: #2584e0; transition: width 0.4s ease; min-width: 2px; }
+  .bar-accelerator { background: #47c97b; transition: width 0.4s ease; }
+  .bar-legend { display: flex; gap: 16px; margin-top: 10px; flex-wrap: wrap; }
+  .bar-legend span { display: flex; align-items: center; font-size: 0.72rem; color: rgba(255,255,255,0.65); gap: 5px; }
+  .bar-legend .ldot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .ote-marker-row { position: relative; height: 20px; margin-bottom: 2px; }
+  .ote-marker { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.68rem; color: rgba(255,255,255,0.55); text-align: center; white-space: nowrap; font-weight: 600; transition: left 0.4s ease; }
+  .ote-marker::after { content: ""; display: block; width: 1px; height: 8px; background: rgba(255,255,255,0.35); margin: 2px auto 0; }
+  .take-home { border-top: 1px solid rgba(255,255,255,0.15); padding-top: 20px; }
+  .take-home .th-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.2px; color: rgba(255,255,255,0.45); font-weight: 600; margin-bottom: 2px; }
+  .take-home .th-value { font-size: 1.5rem; font-weight: 700; }
+  .take-home .th-note { font-size: 0.7rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .attainment-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; margin-bottom: 16px; }
+  .badge-below { background: rgba(254,108,43,0.2); color: #fe6c2b; }
+  .badge-on { background: rgba(71,201,123,0.2); color: #47c97b; }
+  .badge-above { background: rgba(37,132,224,0.2); color: #2584e0; }
+</style>
+</head>
+<body>
+<div class="calculator-wrapper">
+  <div style="text-align:center; margin-bottom: 24px;">
+    <img src="https://www.talenthr.io/assets/images/TalentHR-logo.svg" alt="TalentHR" style="height: 36px;">
+  </div>
+  <h1>Sales OTE Calculator</h1>
+  <p class="subtitle">Model on-target earnings to understand total compensation at any attainment level</p>
+  <div class="calc-container">
+    <div class="inputs-panel">
+      <div class="input-group">
+        <label>Base salary<span class="value-badge" id="baseBadge">$70,000</span></label>
+        <input type="range" id="baseSlider" min="30000" max="200000" step="5000" value="70000">
+        <div class="range-labels"><span>$30k</span><span>$200k</span></div>
+      </div>
+      <div class="input-group">
+        <label>Target commission<span class="value-badge" id="commBadge">$89,000</span></label>
+        <input type="range" id="commSlider" min="10000" max="250000" step="5000" value="89000">
+        <div class="range-labels"><span>$10k</span><span>$250k</span></div>
+      </div>
+      <div class="input-group">
+        <label>Quota attainment<span class="value-badge" id="quotaBadge">100%</span></label>
+        <input type="range" id="quotaSlider" min="0" max="200" step="5" value="100">
+        <div class="range-labels"><span>0%</span><span>200%</span></div>
+      </div>
+      <div class="toggle-row">
+        <span>Apply accelerators <span class="hint">(1.5x above 100%)</span></span>
+        <label class="switch"><input type="checkbox" id="accelToggle" checked><span class="slider-toggle"></span></label>
+      </div>
+    </div>
+    <div class="results-panel">
+      <div class="results-label">Total earnings</div>
+      <div class="results-total" id="totalEarnings">$159,000</div>
+      <div id="attainmentBadge" class="attainment-badge badge-on">100% — On Target</div>
+      <div class="results-breakdown">
+        <div class="breakdown-item"><span class="breakdown-label"><span class="dot" style="background:#fe6c2b"></span>Base pay</span><span class="breakdown-value" id="resBase">$70,000</span></div>
+        <div class="breakdown-item"><span class="breakdown-label"><span class="dot" style="background:#2584e0"></span>Commission</span><span class="breakdown-value" id="resComm">$89,000</span></div>
+        <div class="breakdown-item" id="accelRow" style="display:none"><span class="breakdown-label"><span class="dot" style="background:#47c97b"></span>Accelerator bonus</span><span class="breakdown-value" id="resAccel">$0</span></div>
+      </div>
+      <div class="bar-chart">
+        <div class="ote-marker-row"><div class="ote-marker" id="oteMarker" style="left:100%">TARGET OTE</div></div>
+        <div class="bar-container" id="barContainer">
+          <div class="bar-base" id="barBase" style="width:44%"></div>
+          <div class="bar-commission" id="barComm" style="width:56%"></div>
+          <div class="bar-accelerator" id="barAccel" style="width:0%"></div>
+        </div>
+        <div class="bar-legend">
+          <span><span class="ldot" style="background:#fe6c2b"></span>Base</span>
+          <span><span class="ldot" style="background:#2584e0"></span>Commission</span>
+          <span id="accelLegend" style="display:none"><span class="ldot" style="background:#47c97b"></span>Accelerator</span>
+        </div>
+      </div>
+      <div class="take-home">
+        <div class="th-label">Est. annual take-home</div>
+        <div class="th-value" id="takeHome">$119,250</div>
+        <div class="th-note">Assumes ~25% effective tax rate</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const baseSlider = document.getElementById('baseSlider');
+  const commSlider = document.getElementById('commSlider');
+  const quotaSlider = document.getElementById('quotaSlider');
+  const accelToggle = document.getElementById('accelToggle');
+  const fmt = n => '$' + n.toLocaleString('en-US');
+  function updateSliderFill(slider) {
+    const pct = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+    slider.style.background = 'linear-gradient(to right, #fe6c2b ' + pct + '%, #ededed ' + pct + '%)';
+  }
+  function calculate() {
+    const base = parseInt(baseSlider.value);
+    const targetComm = parseInt(commSlider.value);
+    const quota = parseInt(quotaSlider.value);
+    const accel = accelToggle.checked;
+    let commission = Math.round(targetComm * (quota / 100));
+    let acceleratorBonus = 0;
+    if (accel && quota > 100) {
+      const overPerf = quota - 100;
+      const overCommission = Math.round(targetComm * (overPerf / 100));
+      acceleratorBonus = Math.round(overCommission * 0.5);
+    }
+    const total = base + commission + acceleratorBonus;
+    const takeHome = Math.round(total * 0.75);
+    const targetOTE = base + targetComm;
+    document.getElementById('baseBadge').textContent = fmt(base);
+    document.getElementById('commBadge').textContent = fmt(targetComm);
+    document.getElementById('quotaBadge').textContent = quota + '%';
+    document.getElementById('totalEarnings').textContent = fmt(total);
+    document.getElementById('resBase').textContent = fmt(base);
+    document.getElementById('resComm').textContent = fmt(commission);
+    document.getElementById('resAccel').textContent = fmt(acceleratorBonus);
+    document.getElementById('takeHome').textContent = fmt(takeHome);
+    const showAccel = accel && quota > 100;
+    document.getElementById('accelRow').style.display = showAccel ? 'flex' : 'none';
+    document.getElementById('accelLegend').style.display = showAccel ? 'inline-flex' : 'none';
+    const badge = document.getElementById('attainmentBadge');
+    if (quota < 100) { badge.className = 'attainment-badge badge-below'; badge.textContent = quota + '% — Below Target'; }
+    else if (quota === 100) { badge.className = 'attainment-badge badge-on'; badge.textContent = '100% — On Target'; }
+    else { badge.className = 'attainment-badge badge-above'; badge.textContent = quota + '% — Above Target'; }
+    const maxVal = Math.max(total, targetOTE) * 1.05;
+    const basePct = (base / maxVal) * 100;
+    const commPct = (commission / maxVal) * 100;
+    const accelPct = (acceleratorBonus / maxVal) * 100;
+    const otePct = (targetOTE / maxVal) * 100;
+    document.getElementById('barBase').style.width = basePct + '%';
+    document.getElementById('barComm').style.width = commPct + '%';
+    document.getElementById('barAccel').style.width = accelPct + '%';
+    document.getElementById('oteMarker').style.left = otePct + '%';
+    updateSliderFill(baseSlider);
+    updateSliderFill(commSlider);
+    updateSliderFill(quotaSlider);
+  }
+  baseSlider.addEventListener('input', calculate);
+  commSlider.addEventListener('input', calculate);
+  quotaSlider.addEventListener('input', calculate);
+  accelToggle.addEventListener('change', calculate);
+  calculate();
+</script>
+</body>
+</html>
